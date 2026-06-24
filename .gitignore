@@ -1,0 +1,43 @@
+# Python caches and local tooling
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+.venv/
+venv/
+.idea/
+.vscode/
+
+# Abaqus replay, recovery, logs, locks, and solver products
+abaqus.rpy*
+*.rec
+*.abq
+*.cae
+*.com
+*.dat
+*.fil
+*.ipm
+*.lck
+*.log
+*.mdl
+*.msg
+*.odb
+*.pac
+*.pes
+*.prt
+*.res
+*.sel
+*.sim
+*.sta
+*.stt
+
+# Generated project outputs (keep directory sentinels)
+outputs/**
+!outputs/**/.gitkeep
+tmp/**
+!tmp/.gitkeep
+
+# OS metadata
+.DS_Store
+Thumbs.db
+
