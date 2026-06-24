@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "convention": "Bunge ZXZ",
+  "angle_unit": "degree",
+  "status": "provisional",
+  "orientation_sets": {
+    "same_orientation_control": {
+      "grain_a": [0.0, 0.0, 0.0],
+      "grain_b": [0.0, 0.0, 0.0]
+    },
+    "misoriented_baseline": {
+      "grain_a": [0.0, 0.0, 0.0],
+      "grain_b": [45.0, 35.264, 0.0]
+    }
+  }
+}
+

@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "case": {
+    "name": "bicrystal-baseline-2d",
+    "description": "Minimal plane-strain bicrystal indentation-and-scratch case",
+    "random_seed": 20250624,
+    "parameter_status": "provisional"
+  },
+  "units": {
+    "length": "um",
+    "force": "uN",
+    "stress": "MPa",
+    "time": "us",
+    "mass": "uN_us2_per_um",
+    "energy": "uN_um",
+    "surface_energy": "uN_per_um"
+  },
+  "model": {
+    "name": "BicrystalScratch2D",
+    "analysis": "explicit",
+    "kinematics": "plane_strain"
+  },
+  "geometry": {
+    "grain_count": 2,
+    "workpiece": {
+      "width_um": 40.0,
+      "height_um": 12.0
+    },
+    "grain_boundary": {
+      "x_um": 20.0,
+      "angle_deg": 0.0,
+      "angle_reference": "from_vertical",
+      "nominal_thickness_um": 0.1
+    },
+    "abrasive_note": "The abrasive is an analytical rigid circular profile in Milestone 2.",
+    "abrasive": {
+      "radius_um": 5.0,
+      "start_x_um": 8.0,
+      "initial_clearance_um": 0.2
+    }
+  },
+  "loading": {
+    "indentation_depth_um": 0.2,
+    "scratch_distance_um": 24.0,
+    "indentation_duration_us": 20.0,
+    "scratch_duration_us": 120.0,
+    "scratch_velocity_um_per_us": 0.2,
+    "amplitude": "smooth_step"
+  },
+  "contact": {
+    "normal_behavior": "hard",
+    "friction_coefficient": 0.1
+  },
+  "mesh": {
+    "global_size_um": 0.5,
+    "grain_boundary_size_um": 0.1,
+    "element_type": "CPE4R",
+    "deviation_factor": 0.1,
+    "min_size_factor": 0.1
+  },
+  "output": {
+    "field_interval_us": 2.0,
+    "history_interval_us": 0.5,
+    "field_variables": ["S", "LE", "U", "V", "A", "STATUS", "CSTRESS"],
+    "history_variables": ["ALLIE", "ALLKE", "ALLAE", "ALLFD", "ALLWK", "ETOTAL", "RF1", "RF2"]
+  },
+  "job": {
+    "name_prefix": "bicrystal_2d",
+    "cpus": 4,
+    "memory_percent": 80,
+    "precision": "single",
+    "nodal_output_precision": "single"
+  },
+  "orientation_selection": "misoriented_baseline",
+  "references": {
+    "materials": "configs/materials.json",
+    "orientations": "configs/orientations.json"
+  }
+}

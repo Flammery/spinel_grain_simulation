@@ -32,12 +32,13 @@ abaqus.rpy*
 *.stt
 
 # Generated project outputs (keep directory sentinels)
-outputs/**
-!outputs/**/.gitkeep
-tmp/**
+outputs/*
+!outputs/*/
+outputs/*/*
+!outputs/*/.gitkeep
+tmp/*
 !tmp/.gitkeep
 
 # OS metadata
 .DS_Store
 Thumbs.db
-

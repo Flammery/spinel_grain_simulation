@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "units": {
+    "stress": "MPa",
+    "density": "uN_us2_per_um4",
+    "cohesive_stiffness": "MPa_per_um",
+    "surface_energy": "uN_per_um"
+  },
+  "materials": {
+    "spinel": {
+      "status": "provisional",
+      "source_id": "SRC-PENDING-SPINEL-ELASTIC",
+      "density_mass_per_um3": 0.00358,
+      "elastic": {
+        "type": "cubic",
+        "c11_mpa": 280000.0,
+        "c12_mpa": 155000.0,
+        "c44_mpa": 155000.0
+      }
+    }
+  },
+  "interfaces": {
+    "grain_boundary": {
+      "status": "provisional",
+      "source_id": "SRC-PENDING-GRAIN-BOUNDARY",
+      "formulation": "surface_cohesive",
+      "damage_enabled": false,
+      "penalty_stiffness_mpa_per_um": 1000000.0,
+      "normal_strength_mpa": 1000.0,
+      "shear_strength_mpa": 1000.0,
+      "fracture_energy_un_per_um": 0.02
+    }
+  }
+}
+
