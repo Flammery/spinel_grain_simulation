@@ -17,7 +17,7 @@ from src.common.validation import (
 
 
 ROOT = Path(__file__).resolve().parents[2]
-BASELINE = ROOT / "configs" / "baseline_2d.json"
+BASELINE = ROOT / "configs" / "baseline_elastic_continuous_2d.json"
 
 
 class ConfigTests(unittest.TestCase):
@@ -25,13 +25,14 @@ class ConfigTests(unittest.TestCase):
 
     def test_baseline_bundle_loads(self):
         bundle = load_case_bundle(BASELINE, ROOT)
-        self.assertEqual(bundle["case_config"]["model"]["name"], "BicrystalScratch2D")
-        self.assertIn("spinel", bundle["materials_config"]["materials"])
+        self.assertEqual(bundle["case_config"]["model"]["name"], "ElasticContinuousIndentation2D")
+        self.assertIn("spinel_isotropic_elastic", bundle["materials_config"]["materials"])
+        self.assertNotIn("orientations_config", bundle)
 
     def test_case_name_is_deterministic(self):
         bundle = load_case_bundle(BASELINE, ROOT)
         self.assertEqual(build_case_name(bundle), build_case_name(deepcopy(bundle)))
-        self.assertRegex(build_case_name(bundle), r"^bicrystal-baseline-2d-[0-9a-f]{10}$")
+        self.assertRegex(build_case_name(bundle), r"^baseline-elastic-continuous-2d-[0-9a-f]{10}$")
 
     def test_case_name_changes_with_configuration(self):
         bundle = load_case_bundle(BASELINE, ROOT)
@@ -59,12 +60,6 @@ class ConfigTests(unittest.TestCase):
         with self.assertRaisesRegex(ConfigValidationError, "friction_coefficient"):
             validate_baseline_config(config)
 
-    def test_inconsistent_velocity_is_rejected(self):
-        config = load_json(BASELINE)
-        config["loading"]["scratch_velocity_um_per_us"] = 1.0
-        with self.assertRaisesRegex(ConfigValidationError, "velocity"):
-            validate_baseline_config(config)
-
     def test_reference_cannot_escape_project_root(self):
         config = load_json(BASELINE)
         config["references"]["materials"] = "../outside.json"
@@ -86,6 +81,17 @@ class ConfigTests(unittest.TestCase):
         paths = ProjectPaths(ROOT)
         with self.assertRaisesRegex(ValueError, "one safe path segment"):
             paths.case_output("../collision")
+
+    def test_case_output_creates_canonical_layout(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "outputs").mkdir()
+            paths = ProjectPaths(root)
+            case = paths.case_output("case-a", create=True)
+            self.assertEqual(
+                {path.name for path in case.iterdir()},
+                {"cae", "input", "logs", "odb", "figures", "tables", "reports"},
+            )
 
 
 if __name__ == "__main__":

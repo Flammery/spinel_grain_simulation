@@ -1,20 +1,19 @@
 # Polycrystalline Spinel Grain Simulation
 
-本仓库用于建立可复现的 Abaqus 微观仿真，研究 MgAl2O4 多晶尖晶石抛光中晶粒取向、晶界响应、晶粒尺度与磨粒载荷共同导致的选择性响应及后续材料去除。
+本仓库建立可复现的 Abaqus 微观模型，用于逐级研究 MgAl2O4 多晶尖晶石的晶粒尺度响应。Milestone 2 已完成第一个最小连续弹性压入案例；当前结果只验证脚本、几何、接触、网格、输出与 Explicit 求解链，不代表材料去除或已标定的真实尖晶石响应。
 
-当前完成 Milestone 0（环境审计）与 Milestone 1（工程骨架）。尚未生成物理模型、INP、CAE 或 ODB，尚未提交 Standard/Explicit Job，也没有材料去除结果。
+## 当前基准
 
-## 当前可用内容
+`configs/baseline_elastic_continuous_2d.json` 定义二维平面应变工件：单一 Part 分区为 Grain A/B，两区共享节点并使用同一个各向同性线弹性 Material/Section。解析刚体圆形磨粒从正间隙开始，只执行一个竖直 Explicit 压入 Step；无水平划擦、取向、cohesive、损伤或删除。
 
-- 经过真实命令验证的 Abaqus 2025 / Python 3.10.5 环境记录；
-- 二维双晶基准 JSON 及材料、取向、扫描模板；
-- 不依赖 Abaqus 的配置加载、校验、路径和确定性命名模块；
-- Milestone 2 的逐项实施与验收计划；
-- 为后续 Abaqus 建模、Job 与 ODB 后处理预留的单一权威模块。
+禁用模板：
+
+- `configs/bicrystal_anisotropic_2d.json`：Milestone 4；
+- `configs/bicrystal_cohesive_2d.json`：Milestone 5。
+
+两者均为 `enabled: false`，本次没有运行。
 
 ## 单位制
-
-基准模型统一使用自洽的微尺度单位制：
 
 | 量 | 单位 |
 | --- | --- |
@@ -23,50 +22,41 @@
 | 应力 | MPa |
 | 时间 | μs (`us`) |
 | 质量 | μN·μs²/μm |
+| 密度 | μN·μs²/μm⁴ |
 | 能量 | μN·μm |
-| 表面/断裂能 | μN/μm |
+| 表面能 | μN/μm |
+| 速度 | μm/μs |
+| cohesive 刚度（未来） | MPa/μm |
 
-在该体系中 `1 MPa = 1 μN/μm²`。密度数值必须换算到质量单位/μm³；例如配置中的 `0.00358` 对应 3580 kg/m³，但它和其余材料值当前均为 `provisional`，不是项目认可的实验参数。详细推导见 `docs/theory/unit_system.md`。
+`1 MPa = 1 μN/μm²`；密度 `0.00358` 在本单位制中对应 3580 kg/m³。所有物理参数仍为 `provisional`。
 
-## 快速验证
-
-普通 Python 环境：
+## 运行与验证
 
 ```powershell
 python -m unittest discover -s tests/unit -v
-```
-
-Abaqus 内置 Python（只测试纯 Python 模块）：
-
-```powershell
 abaqus python -m unittest discover -s tests/unit -v
+python -m compileall -q src scripts tests
+abaqus cae noGUI=scripts/build_model.py
+abaqus cae noGUI=scripts/validate_case.py
 ```
 
-Abaqus/CAE noGUI 环境冒烟测试：
+构建命令保存 CAE/INP 但不提交 Job。验证命令先运行 data check，成功后才提交最小 Explicit Job，再打开 ODB 检查历史和能量。
 
-```powershell
-abaqus cae noGUI=scripts/audit_abaqus_environment.py
+每个案例唯一写入：
+
+```text
+outputs/<case-name>/
+├─ manifest.json
+├─ config_resolved.json
+├─ cae/
+├─ input/
+├─ logs/
+├─ odb/
+├─ figures/
+├─ tables/
+└─ reports/
 ```
 
-冒烟测试仅在内存中创建并删除空模型，把标记写入 `tmp/`；不会生成 CAE/INP 或提交 Job。
+当前成功案例为 `baseline-elastic-continuous-2d-6e3a429cb6`。data check 与 Explicit Job 均为 `COMPLETED`；ODB 中 RF2/U2、ALLIE/ALLKE/ALLAE/ALLFD/ALLDMD/ETOTAL 均存在，峰值动能/内能比为 `1.23075e-4`，峰值人工能/内能比为 `6.44929e-3`；无摩擦和损伤时 ALLFD/ALLDMD 均为零。
 
-## 配置入口
-
-`configs/baseline_2d.json` 是当前案例入口。它引用：
-
-- `configs/materials.json`：材料与晶界参数及状态；
-- `configs/orientations.json`：Bunge ZXZ 欧拉角集合；
-- `configs/parameter_sweep.json`：禁用状态的后续参数扫描模板。
-
-所有相对路径从项目根目录解析。完整配置 bundle 的规范 JSON 会参与 SHA-256 摘要，从而生成稳定且不易碰撞的案例名。
-
-## 重要限制
-
-- 当前会话没有 Abaqus MCP，实际替代路径是本机 Abaqus CLI；
-- Standard/Explicit 许可特征可见，但真实求解尚未验证；
-- 本机未检测到 C++/Fortran 编译器，UMAT/VUMAT 暂不可用；
-- 所有物理数值均需文献或实验来源复核；
-- 空壳模块只声明未来权威位置，不表示对应功能已经实现。
-
-继续开发前请依次阅读 `AGENTS.md`、`ARCHITECTURE.md`、`PROJECT_STATE.md` 和 `PLANS.md`。
-
+当前会话无 Abaqus MCP，实际使用本机 Abaqus 2025 CLI（内置 Python 3.10.5）。继续工作前依次阅读 `AGENTS.md`、`ARCHITECTURE.md`、`PROJECT_STATE.md` 和 `PLANS.md`。

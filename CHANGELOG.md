@@ -1,20 +1,29 @@
 # Changelog
 
-All notable project changes are documented here. The project is pre-release and does not yet produce a physical simulation.
-
-## [0.1.0] - 2026-06-24
+## [0.2.0] - 2026-06-24
 
 ### Added
 
-- Abaqus 2025 environment audit and repeatable CAE noGUI smoke test.
-- Initial Git repository, architecture rules, plans, and project state.
-- Complete requested package and output directory skeleton.
-- Baseline 2D, material, orientation, and disabled parameter-sweep JSON templates.
-- Pure-Python configuration loading, validation, portable paths, and deterministic case naming.
-- Unit tests and initial decision/parameter/validation documentation.
+- Schema-v2 continuous elastic baseline and disabled anisotropic/cohesive templates.
+- Complete configuration validation and 31 pure-Python unit tests.
+- Reproducible plane-strain Abaqus indentation builder, isolated artifacts, data check, Explicit solve, and ODB validation.
+- Decision 0004 for shared-node versus future separable cohesive topology.
+
+### Changed
+
+- Renamed `src/microstructure/ebSD_import.py` to `ebsd_import.py`.
+- Replaced the mixed indentation/scratch Milestone 2 boundary with continuous isotropic indentation only.
+- Standardized generated artifacts under `outputs/<case-name>/`.
+
+### Verified
+
+- Abaqus 2025 data check and Explicit Job completed for `baseline-elastic-continuous-2d-6e3a429cb6`.
+- Required force/displacement and energy histories exist; displacement, initial-overclosure, model-count, and energy-ratio checks passed.
 
 ### Limitations
 
-- No CAE, INP, solver Job, ODB, damage, or removal model has been produced.
-- Material and interface values are provisional.
+- Parameters remain provisional; no scratch, anisotropy, cohesive response, damage, deletion, Voronoi, or sweep is active.
 
+## [0.1.0] - 2026-06-24
+
+- Added environment audit, repository architecture, initial configs, pure-Python loading/validation/path/naming skeleton, and initial tests.

@@ -7,7 +7,17 @@
     "surface_energy": "uN_per_um"
   },
   "materials": {
-    "spinel": {
+    "spinel_isotropic_elastic": {
+      "status": "provisional",
+      "source_id": "SRC-PENDING-SPINEL-ISOTROPIC",
+      "density_mass_per_um3": 0.00358,
+      "elastic": {
+        "type": "isotropic",
+        "youngs_modulus_mpa": 250000.0,
+        "poisson_ratio": 0.26
+      }
+    },
+    "spinel_cubic_anisotropic": {
       "status": "provisional",
       "source_id": "SRC-PENDING-SPINEL-ELASTIC",
       "density_mass_per_um3": 0.00358,
@@ -32,4 +42,3 @@
     }
   }
 }
-

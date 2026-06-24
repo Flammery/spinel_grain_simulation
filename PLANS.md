@@ -25,23 +25,25 @@ Status: complete.
 
 验收结果：普通 Python 3.12.7 与 Abaqus Python 3.10.5 均通过 12 项单元测试；CAE noGUI 冒烟测试再次通过。未生成 CAE/INP，未提交 solver Job。
 
-## Milestone 2 — Minimal Abaqus bicrystal model
+## Milestone 2 — Minimal continuous elastic indentation model
 
-目标：从 `configs/baseline_2d.json` 无手工操作地生成 `BicrystalScratch2D` 的 CAE 与 INP，并通过 Abaqus data check。首版只验证弹性接触与无损伤 cohesive 响应；不实现复杂损伤、删除或多晶。
+Status: complete (engineering/numerical baseline; physical calibration not claimed).
+
+目标：从 `configs/baseline_elastic_continuous_2d.json` 无手工操作地生成二维平面应变 CAE、INP 与最小 Explicit 压入结果。工件由单一 Part 分区为 Grain A/B；两区使用完全相同的各向同性线弹性材料，晶界共享节点且完全连续。本里程碑不运行水平划擦，不启用晶体取向、cohesive、损伤、元素删除、Voronoi 或参数扫描。
 
 ### 2.0 前置门槛
 
 1. 重跑纯 Python 与 Abaqus Python 单元测试。
 2. 重跑 noGUI 环境冒烟测试。
 3. 确认 FlexNet 的 `cae_nogui`、`explicit`、`cpus` 特征仍可见。
-4. 以新决策记录明确 surface cohesive 与实体 cohesive 单元的首版选择。
+4. 以决策记录明确 Milestone 2 连续晶界以及 Milestone 5 cohesive 拓扑边界。
 
 通过标准：上述测试全部有真实日志；任何失败先更新环境审计，不绕过。
 
 ### 2.1 纯数据契约
 
 1. 在 `microstructure/bicrystal.py` 定义两个晶粒区域、晶界位置/角度和命名契约。
-2. 扩展校验以确保倾斜晶界仍完整穿过工件，并验证磨粒路径跨越晶界。
+2. 扩展通用校验；倾斜晶界完整穿过工件和划擦路径跨越晶界规则仅约束相应的禁用模板。
 3. 在 `naming.py` 增加模型名、Job 名长度限制与 Abaqus 合法字符规则。
 4. 保存每次运行的完整 resolved bundle 和摘要 manifest。
 
@@ -50,32 +52,32 @@ Status: complete.
 ### 2.2 几何与装配
 
 1. `geometry.py` 创建二维平面可变形工件，并按晶界切分 Grain A/B。
-2. 创建解析刚体圆形磨粒及参考点。
+2. 创建具有正初始间隙的解析刚体圆形磨粒及参考点。
 3. 创建明确的边、面、晶界和参考点集合/Surface。
 4. `assembly.py` 实例化、定位并执行结构检查。
 
 通过标准：noGUI 从空 Mdb 生成几何；集合和 Surface 数量与命名断言通过。
 
-### 2.3 材料、Section 与取向
+### 2.3 材料与 Section
 
-1. `spinel_elastic.py` 首先实现配置驱动的线弹性占位材料。
-2. 明确 Abaqus 二维各向异性输入映射；如果无法在不混淆取向效应的情况下验证，则 Milestone 2 使用同质各向同性弹性，立方各向异性留到 Milestone 4。
-3. `cohesive_interface.py` 实现无损伤 surface cohesive 或经决策选定的替代。
+1. `spinel_elastic.py` 实现配置驱动的各向同性线弹性材料。
+2. Grain A/B 都引用同一个 Material 和同一个 Section；不创建取向。
+3. 不调用 `cohesive_interface.py`，晶界保持共享节点连续。
 4. `material_factory.py` 统一创建材料与 Section，拒绝缺少状态/来源的参数。
 
-通过标准：每个实体区域只有一个 Section；晶界 Interaction 唯一；所有使用数值来自 resolved 配置。
+通过标准：两个实体区域均有 Section 赋值，模型中只存在一个实体 Section、零个晶界 Interaction；所有使用数值来自 resolved 配置。
 
 ### 2.4 Step、边界条件与接触
 
-1. `steps.py` 创建 Explicit 压入和划擦 Step，并使用配置的 smooth-step amplitude。
-2. `boundary_conditions.py` 固定底部；左右约束只消除刚体运动，不重复限制水平变形；磨粒参考点先压入再水平移动。
+1. `steps.py` 只创建一个 Explicit 压入 Step，并使用配置的 smooth-step amplitude。
+2. `boundary_conditions.py` 对底边施加 U2=0，只在一个底部基准节点施加 U1=0；左右侧自由；磨粒参考点 U1=0 并只做竖直压入。
 3. `contact.py` 创建硬接触和配置摩擦，避免磨粒初始穿透。
 
-通过标准：位移历程终点等于配置；磨粒跨越晶界；约束清单通过自动检查。
+通过标准：圆心初始/最终位置和位移历程终点等于配置公式；约束清单通过自动检查。
 
 ### 2.5 网格与输出
 
-1. `mesh.py` 使用 CPE4R，晶界附近按配置局部加密。
+1. `mesh.py` 使用 CPE4R，接触区和晶界附近按配置局部加密。
 2. 检查最小单元尺寸、晶界两侧兼容性和零/负面积单元。
 3. `outputs.py` 创建场变量、磨粒参考点力历史与 Explicit 全局能量历史。
 4. 对当前模型不支持的变量显式报错或记录降级，禁止静默丢弃。
@@ -85,7 +87,7 @@ Status: complete.
 ### 2.6 构建入口与产物隔离
 
 1. `model_builder.py` 是唯一构建编排器；`scripts/build_model.py` 只解析参数。
-2. 在 `outputs/<case-name>/` 下建立 `cae/`、`input/`、`logs/` 与 manifest。
+2. 在 `outputs/<case-name>/` 下建立 `cae/`、`input/`、`logs/`、`odb/`、`figures/`、`tables/`、`reports/`、`manifest.json` 与 `config_resolved.json`。
 3. 目录已存在时默认失败；只有显式、受控的重建选项可覆盖非求解产物。
 4. 保存 CAE 和写出 INP，不提交求解。
 
@@ -102,9 +104,20 @@ Status: complete.
 
 ### 2.8 验证与文档
 
-1. 建立均匀工件和同取向双晶对照。
+1. 检查两个分区使用同一个各向同性材料和连续共享节点。
 2. 对几何尺寸、位移、网格、接触初始间隙和量纲做自动检查。
 3. 更新模型定义、参数来源、环境审计、变更日志和项目状态。
 4. 形成独立 Milestone 2 Git 提交。
 
-Milestone 2 不包含：晶界损伤演化、晶内损伤、元素删除、VUMAT/UMAT、Voronoi、多案例扫描或正式材料去除结论。
+Milestone 2 不包含：水平划擦、晶体取向差异、cohesive、晶界/晶内损伤、元素删除、VUMAT/UMAT、Voronoi、多案例扫描或正式材料去除结论。各向异性双晶模板只为 Milestone 4 留档；cohesive 双晶模板只为 Milestone 5 留档，二者均保持禁用且不得在本次验证中运行。
+
+### Milestone 2 验收结果
+
+- 普通 Python 与 Abaqus Python 均通过 31/31 单元测试；compileall 通过。
+- noGUI 生成 CAE/INP；data check 和最小 Explicit Job 均完成；ODB 可打开。
+- 案例：`baseline-elastic-continuous-2d-6e3a429cb6`。
+- RF2/U2 与 ALLIE/ALLKE/ALLAE/ETOTAL 均存在；最终位移与圆心位置检查通过。
+- 峰值动能/内能比 `1.23075056e-4`，峰值人工能/内能比 `6.44929452e-3`。
+- 无未解决初始过闭合；模型数量审计通过。
+
+下一唯一优先项：在不增加物理复杂度的前提下，为该连续弹性压入案例建立网格收敛和载荷–位移/接触压力参考回归。

@@ -4,59 +4,59 @@ Last updated: 2026-06-24 (Asia/Hong_Kong)
 
 ## Current milestone
 
-Milestone 1 — engineering skeleton, complete. The next permitted work is the scoped Milestone 2 minimal model.
+Milestone 2 — minimal continuous elastic indentation model, complete as an engineering/numerical baseline. No material-removal physics has been implemented.
 
-## Completed work
+## Completed
 
-- Initialized a new Git repository in the requested workspace.
-- Completed and committed Milestone 0 environment audit (`5d94d15`).
-- Created the approved directory/module layout.
-- Added baseline, material, orientation, and disabled sweep JSON files.
-- Implemented Abaqus-independent loading, validation, paths, and deterministic naming.
-- Added unit tests and Milestone 2 implementation plan.
-- Completed a focused Milestone 1 commit; its hash is available from `git log`.
+- Split the mixed baseline into one executable continuous-elastic config and two disabled future templates.
+- Enforced schema-v2 units, provenance status, geometry, contact, amplitude, CPE4R, precision, output, scratch-path, inclined-boundary, and Bunge-angle validation.
+- Renamed `ebSD_import.py` to `ebsd_import.py`; no references required changes.
+- Implemented one plane-strain partitioned Part with shared grain-boundary nodes, identical isotropic material in both regions, an analytical rigid circular profile, positive initial clearance, one Explicit indentation Step, minimal supports, hard contact, local refinement, and separated outputs.
+- Implemented isolated case artifacts, CAE/INP writing, data check, Explicit submission, log-preserving status evidence, ODB opening, required-history checks, displacement checks, and energy ratios.
+- Added grain-boundary topology decision 0004 and updated project documentation.
 
 ## Verified
 
-- `abaqus information=release`: Abaqus 2025.
-- `abaqus python`: Python 3.10.5.
-- Ordinary `python`: Python 3.12.7.
-- FlexNet server `27800@Flamery` and CAE/Standard/Explicit features visible.
-- Corrected CAE noGUI smoke script created an in-memory model and wrote a success marker.
-- Ordinary Python 3.12.7: 12/12 unit tests passed.
-- Abaqus Python 3.10.5: 12/12 unit tests passed (one non-failing Abaqus NumPy loader `ImportWarning`).
+- Abaqus MCP unavailable; local CLI used as required.
+- Abaqus 2025; embedded Python 3.10.5; ordinary Python 3.12.7.
+- Ordinary Python: 31/31 unit tests passed.
+- Abaqus Python: 31/31 unit tests passed (one non-failing NumPy loader `ImportWarning`).
 - `python -m compileall -q src scripts tests`: passed.
-- Deterministic baseline case name at this revision: `bicrystal-baseline-2d-1ab8a9cf25`.
+- noGUI geometry/model generation: completed.
+- CAE: saved; INP: written; CPE4R found in INP.
+- Abaqus data check: `COMPLETED` from `.log` + `.sta`; no unresolved initial node-face overclosures.
+- Abaqus/Explicit solver: `COMPLETED` from `.log` + `.sta`; ODB opened successfully.
+- ODB: 11 frames; RF2/U2 and ALLIE/ALLKE/ALLAE/ALLFD/ALLDMD/ETOTAL histories present; ALLFD/ALLDMD are zero as expected.
+- Final U2 `-0.1500001848 μm`; expected `-0.15 μm`; final center check passed.
+- Maximum `|RF2|` is nonzero; contact field contains CPRESS.
+- Maximum kinetic/internal energy ratio: `1.23075056e-4` (passes 5% project check).
+- Maximum artificial/internal energy ratio: `6.44929452e-3` (passes 5% project check).
+- Model audit: 2 Parts, 7 part Sets, 2 Surfaces, 1 Material, 1 Section, 2 Section assignments, 1 abrasive contact interaction, 0 grain-boundary interactions, 3 BCs, 1 non-initial Step.
 
-## Failed or blocked
+## Latest successful case
 
-- Abaqus MCP is unavailable in this session; local CLI is the documented substitute.
-- DSLS query fails because no DSLS server file is configured; FlexNet succeeds.
-- C++ and Fortran compilers are not detected; UMAT/VUMAT compilation is blocked.
-- No Standard or Explicit Job, data check, INP export, ODB open, or ODB extraction has run.
-- All material/cohesive/orientation values remain provisional and unverified.
+`baseline-elastic-continuous-2d-6e3a429cb6`
+
+Artifacts and preserved logs are under `outputs/<case-name>/`; large generated products are ignored by Git.
+
+## Limitations and risks
+
+1. Elastic modulus, Poisson ratio, density, dimensions, duration, and depth are provisional placeholders, not validated MgAl2O4 parameters.
+2. The current shared-node boundary cannot separate and provides no grain-boundary constitutive response.
+3. The run verifies a small numerical case only; mesh convergence, load-depth regression, and comparison with an analytical indentation solution remain undone.
+4. General-contact CPRESS is present, but no detailed contact-pressure or substrate stress regression criterion exists yet.
+5. Anisotropy, scratch, cohesive response, damage, deletion, Voronoi, and parameter sweeps remain disabled/unimplemented.
 
 ## Single next priority
 
-Begin only Milestone 2.0–2.2: preflight, data contracts, and geometry/assembly generation. Do not add damage or deletion.
+Add a Milestone 2 regression benchmark for the continuous elastic indentation case: mesh-convergence plus load–displacement/contact-pressure comparison against an accepted elastic reference, without adding new physics.
 
-## Latest runnable commands
+## Runnable commands
 
 ```powershell
 python -m unittest discover -s tests/unit -v
 abaqus python -m unittest discover -s tests/unit -v
-abaqus cae noGUI=scripts/audit_abaqus_environment.py
+python -m compileall -q src scripts tests
+abaqus cae noGUI=scripts/build_model.py
+abaqus cae noGUI=scripts/validate_case.py
 ```
-
-## Latest successful case
-
-No physical simulation case exists. Latest successful environment case:
-`EnvironmentAuditSmokeTest` (in-memory empty CAE model; no CAE/INP/Job/ODB).
-
-## Known risks
-
-1. Abaqus Python compatibility can differ from ordinary Python despite both being Python 3.
-2. License feature visibility has not yet been validated by a real solver Job.
-3. Two-dimensional scratch assumptions may not represent three-dimensional chip formation.
-4. Provisional stiffness, density, cohesive, and orientation values must not be reported as validated MgAl2O4 behavior.
-5. Explicit quasi-static energy and rate sensitivity criteria remain to be implemented.

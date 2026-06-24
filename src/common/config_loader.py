@@ -66,19 +66,17 @@ def load_case_bundle(config_path, project_root=None):
     validate_baseline_config(case)
 
     materials = load_json(_inside_root(root, case["references"]["materials"]))
-    orientations = load_json(_inside_root(root, case["references"]["orientations"]))
     validate_materials_config(materials)
-    validate_orientations_config(orientations)
 
     bundle = {
         "case_config": deepcopy(case),
         "materials_config": materials,
-        "orientations_config": orientations,
     }
-    selected = case["orientation_selection"]
-    if selected not in orientations["orientation_sets"]:
-        raise ConfigValidationError(
-            "orientation_selection {!r} is not defined".format(selected)
-        )
+    if case["features"]["orientation_enabled"]:
+        orientations = load_json(_inside_root(root, case["references"]["orientations"]))
+        validate_orientations_config(orientations)
+        selected = case["orientation_selection"]
+        if selected not in orientations["orientation_sets"]:
+            raise ConfigValidationError("orientation_selection {!r} is not defined".format(selected))
+        bundle["orientations_config"] = orientations
     return bundle
-

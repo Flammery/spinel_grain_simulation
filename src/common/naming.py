@@ -6,6 +6,7 @@ import re
 
 
 _UNSAFE = re.compile(r"[^a-z0-9]+")
+_ABAQUS_UNSAFE = re.compile(r"[^A-Za-z0-9_]+")
 
 
 def slugify(value):
@@ -43,3 +44,25 @@ def build_case_name(config, digest_length=10):
     prefix = case_config["case"]["name"]
     return "{}-{}".format(slugify(prefix), config_digest(config, digest_length))
 
+
+def abaqus_name(value, maximum=80):
+    """Return an Abaqus-safe identifier with a deterministic suffix if truncated."""
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError("Abaqus name must be a non-empty string")
+    cleaned = _ABAQUS_UNSAFE.sub("_", value).strip("_")
+    if not cleaned or not cleaned[0].isalpha():
+        cleaned = "M_" + cleaned
+    if len(cleaned) <= maximum:
+        return cleaned
+    suffix = hashlib.sha256(cleaned.encode("utf-8")).hexdigest()[:8]
+    return cleaned[: maximum - 9] + "_" + suffix
+
+
+def build_model_name(bundle):
+    return abaqus_name(bundle["case_config"]["model"]["name"])
+
+
+def build_job_name(bundle):
+    case = build_case_name(bundle)
+    prefix = bundle["case_config"]["job"]["name_prefix"]
+    return abaqus_name("{}_{}".format(prefix, case), maximum=80)

@@ -1,0 +1,112 @@
+{
+  "schema_version": 2,
+  "enabled": true,
+  "case": {
+    "name": "baseline-elastic-continuous-2d",
+    "description": "Minimal plane-strain continuous bicrystal indentation case",
+    "random_seed": 20250624,
+    "parameter_status": "provisional"
+  },
+  "units": {
+    "length": "um",
+    "force": "uN",
+    "stress": "MPa",
+    "time": "us",
+    "mass": "uN_us2_per_um",
+    "density": "uN_us2_per_um4",
+    "energy": "uN_um",
+    "surface_energy": "uN_per_um",
+    "velocity": "um_per_us",
+    "cohesive_stiffness": "MPa_per_um"
+  },
+  "model": {
+    "name": "ElasticContinuousIndentation2D",
+    "analysis": "explicit",
+    "kinematics": "plane_strain",
+    "topology": "single_partitioned_part_shared_nodes"
+  },
+  "features": {
+    "scratch_enabled": false,
+    "orientation_enabled": false,
+    "cohesive_enabled": false,
+    "damage_enabled": false,
+    "element_deletion_enabled": false
+  },
+  "geometry": {
+    "grain_count": 2,
+    "workpiece": {
+      "width_um": 20.0,
+      "height_um": 8.0,
+      "surface_y_um": 8.0
+    },
+    "grain_boundary": {
+      "x_at_bottom_um": 10.0,
+      "angle_deg": 0.0,
+      "angle_reference": "from_vertical"
+    },
+    "abrasive": {
+      "type": "analytical_rigid_circle",
+      "radius_um": 2.0,
+      "initial_x_um": 10.0,
+      "initial_clearance_um": 0.05,
+      "initial_center_formula": "surface_y + radius + clearance",
+      "final_center_formula": "surface_y + radius - indentation_depth"
+    }
+  },
+  "material": {
+    "selection": "spinel_isotropic_elastic",
+    "assignment": {
+      "grain_a": "spinel_isotropic_elastic",
+      "grain_b": "spinel_isotropic_elastic"
+    }
+  },
+  "loading": {
+    "indentation_depth_um": 0.10,
+    "indentation_duration_us": 0.2,
+    "amplitude": "smooth_step"
+  },
+  "contact": {
+    "normal_behavior": "hard",
+    "friction_coefficient": 0.0
+  },
+  "mesh": {
+    "global_size_um": 0.50,
+    "contact_size_um": 0.20,
+    "grain_boundary_size_um": 0.20,
+    "element_type": "CPE4R",
+    "deviation_factor": 0.1,
+    "min_size_factor": 0.1
+  },
+  "output": {
+    "field": {
+      "interval_us": 0.02,
+      "variables": ["S", "LE", "U", "V", "A"]
+    },
+    "contact_field": {
+      "enabled": true,
+      "variables": ["CSTRESS"]
+    },
+    "global_history": {
+      "interval_us": 0.002,
+      "variables": ["ALLIE", "ALLKE", "ALLAE", "ALLFD", "ALLDMD", "ALLWK", "ETOTAL"]
+    },
+    "abrasive_reference_history": {
+      "interval_us": 0.002,
+      "variables": ["RF2", "U2"]
+    },
+    "grain_boundary": {
+      "enabled": false,
+      "variables": []
+    }
+  },
+  "job": {
+    "name_prefix": "elastic_indent_2d",
+    "cpus": 1,
+    "memory_percent": 80,
+    "explicit_precision": "single",
+    "nodal_output_precision": "single"
+  },
+  "references": {
+    "materials": "configs/materials.json"
+  }
+}

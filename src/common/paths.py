@@ -4,6 +4,9 @@ from dataclasses import dataclass
 from pathlib import Path
 
 
+CASE_SUBDIRECTORIES = ("cae", "input", "logs", "odb", "figures", "tables", "reports")
+
+
 def find_project_root(start=None):
     """Find the nearest parent containing `AGENTS.md` and `configs`."""
     current = Path.cwd() if start is None else Path(start)
@@ -55,5 +58,17 @@ class ProjectPaths:
         path = self.outputs / case_name
         if create:
             path.mkdir(parents=True, exist_ok=False)
+            for name in CASE_SUBDIRECTORIES:
+                (path / name).mkdir()
         return path
 
+    def case_artifacts(self, case_name):
+        """Return canonical files/directories for one isolated case."""
+        root = self.case_output(case_name)
+        values = {name: root / name for name in CASE_SUBDIRECTORIES}
+        values.update({
+            "root": root,
+            "manifest": root / "manifest.json",
+            "resolved_config": root / "config_resolved.json",
+        })
+        return values

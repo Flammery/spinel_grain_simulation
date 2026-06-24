@@ -31,11 +31,9 @@ abaqus.rpy*
 *.sta
 *.stt
 
-# Generated project outputs (keep directory sentinels)
+# Generated case outputs (keep only the root sentinel)
 outputs/*
-!outputs/*/
-outputs/*/*
-!outputs/*/.gitkeep
+!outputs/.gitkeep
 tmp/*
 !tmp/.gitkeep
 

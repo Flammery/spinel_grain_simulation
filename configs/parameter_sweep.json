@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "enabled": false,
-  "base_config": "configs/baseline_2d.json",
+  "base_config": "configs/baseline_elastic_continuous_2d.json",
   "strategy": "cartesian",
   "parameters": {
     "contact.friction_coefficient": [0.0, 0.1, 0.2],
@@ -10,4 +10,3 @@
   },
   "note": "Template only. Sweep execution is not implemented in Milestone 1."
 }
-
